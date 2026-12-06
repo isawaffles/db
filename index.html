@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dobbins LabFlow</title>
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { font-family: 'DM Sans', sans-serif; box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; background: #f4f6f9; }
+
+    /* Sidebar */
+    .sidebar-item {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      width: 48px; height: 48px; border-radius: 14px; cursor: pointer;
+      transition: all .2s ease; text-decoration: none;
+    }
+    .sidebar-item:hover { background: rgba(255,255,255,.1); }
+    .sidebar-item.active { background: rgba(255,255,255,.15); }
+    .sidebar-item i, .sidebar-item svg { color: #94a3b8; stroke: #94a3b8; }
+    .sidebar-item.active i, .sidebar-item.active svg { color: #5eead4; stroke: #5eead4; }
+    .sidebar-item .tooltip {
+      position: absolute; left: 60px; background: #1e293b; color: #fff;
+      padding: 6px 12px; border-radius: 8px; font-size: 13px; white-space: nowrap;
+      opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 100;
+    }
+    .sidebar-item:hover .tooltip { opacity: 1; }
+
+    /* Cards */
+    .card {
+      background: #fff; border-radius: 16px; border: 1px solid #e8ecf1;
+      transition: box-shadow .2s ease, transform .15s ease;
+    }
+    .card:hover { box-shadow: 0 8px 30px rgba(0,0,0,.06); transform: translateY(-2px); }
+    .action-card { cursor: pointer; display: block; text-decoration: none; border-top: 4px solid var(--accent); }
+
+    /* Animação de entrada */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-in { animation: fadeUp .5s ease forwards; opacity: 0; }
+    .delay-1 { animation-delay: .1s; } .delay-2 { animation-delay: .2s; }
+    .delay-3 { animation-delay: .3s; } .delay-4 { animation-delay: .4s; }
+    .delay-5 { animation-delay: .5s; } .delay-6 { animation-delay: .6s; }
+
+    /* Gráfico */
+    .bar { width: 100%; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #0d9488, #14b8a6);
+           transition: height .8s cubic-bezier(.4,0,.2,1); height: 0; }
+  </style>
+</head>
+
+<body>
+  <div class="flex h-full w-full">
+
+    <!-- Sidebar -->
+    <aside class="flex flex-col items-center py-6 px-3 gap-2"
+           style="width:72px; min-width:72px; background:linear-gradient(180deg,#0f4c5c 0%,#0a3a47 100%);">
+      <div class="flex items-center justify-center w-12 h-12 rounded-2xl mb-6" style="background:rgba(255,255,255,.15);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 3v11.5a3.5 3.5 0 0 0 7 0V3"/><path d="M8 3h8"/><path d="M7 11h10"/>
+        </svg>
+      </div>
+
+      <a href="index.html" class="sidebar-item active"><i data-lucide="layout-dashboard" style="width:22px;height:22px;"></i><span class="tooltip">Painel</span></a>
+      <a href="atendimentos.html" class="sidebar-item"><i data-lucide="user-plus" style="width:22px;height:22px;"></i><span class="tooltip">Atendimentos</span></a>
+      <a href="resultados.html" class="sidebar-item"><i data-lucide="file-text" style="width:22px;height:22px;"></i><span class="tooltip">Resultados</span></a>
+      <a href="pacientes.html" class="sidebar-item"><i data-lucide="users" style="width:22px;height:22px;"></i><span class="tooltip">Pacientes</span></a>
+      <a href="relatorios.html" class="sidebar-item"><i data-lucide="bar-chart-3" style="width:22px;height:22px;"></i><span class="tooltip">Relatórios</span></a>
+      <a href="insercao-resultados.html" class="sidebar-item"><i data-lucide="clipboard-check" style="width:22px;height:22px;"></i><span class="tooltip">Inserir Resultados</span></a>
+      <a href="exames.html" class="sidebar-item"><i data-lucide="test-tubes" style="width:22px;height:22px;"></i><span class="tooltip">Catálogo Exames</span></a>
+      <a href="suporte.html" class="sidebar-item"><i data-lucide="headphones" style="width:22px;height:22px;"></i><span class="tooltip">Suporte</span></a>
+      <a href="configuracoes.html" class="sidebar-item"><i data-lucide="settings" style="width:22px;height:22px;"></i><span class="tooltip">Configurações</span></a>
+    </aside>
+
+    <!-- Conteúdo -->
+    <main class="flex-1 overflow-auto p-8">
+
+      <!-- Cabeçalho -->
+      <div class="flex items-center justify-between mb-8 animate-in">
+        <div>
+          <h1 class="text-2xl font-bold" style="color:#0f4c5c;">Dobbins LabFlow</h1>
+          <p class="mt-1" style="color:#64748b; font-size:15px;">Bem-vindo ao painel de gestão laboratorial</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="current-date" style="color:#64748b; font-size:14px; text-transform:capitalize;"></span>
+          <div class="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm"
+               style="background:#0f4c5c; color:#5eead4;">AD</div>
+        </div>
+      </div>
+
+      <!-- Ações principais -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <a href="atendimentos.html" class="card action-card p-6 animate-in delay-1" style="--accent:#0d9488;">
+          <div class="flex items-start gap-4">
+            <div class="flex items-center justify-center w-14 h-14 rounded-2xl" style="background:#f0fdfa;">
+              <i data-lucide="user-plus" style="width:28px;height:28px;color:#0d9488;"></i>
+            </div>
+            <div class="flex-1">
+              <h2 class="font-semibold text-lg" style="color:#0f172a;">Novo Atendimento</h2>
+              <p style="color:#64748b; font-size:14px; margin-top:4px;">Cadastrar paciente e solicitar exames</p>
+              <div class="flex items-center gap-1 mt-4" style="color:#0d9488; font-size:14px; font-weight:600;">
+                <span>Iniciar</span><i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="insercao-resultados.html" class="card action-card p-6 animate-in delay-2" style="--accent:#0c3a52;">
+          <div class="flex items-start gap-4">
+            <div class="flex items-center justify-center w-14 h-14 rounded-2xl" style="background:#faf5ff;">
+              <i data-lucide="clipboard-check" style="width:28px;height:28px;color:#720f32;"></i>
+            </div>
+            <div class="flex-1">
+              <h2 class="font-semibold text-lg" style="color:#0f172a;">Inserção de Resultados</h2>
+              <p style="color:#64748b; font-size:14px; margin-top:4px;">Registrar resultados de exames realizados</p>
+              <div class="flex items-center gap-1 mt-4" style="color:#720f32; font-size:14px; font-weight:600;">
+                <span>Inserir</span><i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <a href="pacientes.html" class="card action-card p-6 animate-in delay-3" style="--accent:#0c3a52;">
+          <div class="flex items-start gap-4">
+            <div class="flex items-center justify-center w-14 h-14 rounded-2xl" style="background:#eef2ff;">
+              <i data-lucide="list" style="width:28px;height:28px;color:#0c3a52;"></i>
+            </div>
+            <div class="flex-1">
+              <h2 class="font-semibold text-lg" style="color:#0f172a;">Listagem de Atendimentos</h2>
+              <p style="color:#64748b; font-size:14px; margin-top:4px;">Consultar histórico de pacientes atendidos</p>
+              <div class="flex items-center gap-1 mt-4" style="color:#0c3a52; font-size:14px; font-weight:600;">
+                <span>Visualizar</span><i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a href="resultados.html" class="card action-card p-6 animate-in delay-4" style="--accent:#f59e0b;">
+          <div class="flex items-start gap-4">
+            <div class="flex items-center justify-center w-14 h-14 rounded-2xl" style="background:#fffbeb;">
+              <i data-lucide="printer" style="width:28px;height:28px;color:#f59e0b;"></i>
+            </div>
+            <div class="flex-1">
+              <h2 class="font-semibold text-lg" style="color:#0f172a;">Impressão de Resultados</h2>
+              <p style="color:#64748b; font-size:14px; margin-top:4px;">Imprimir laudo de resultados de exames</p>
+              <div class="flex items-center gap-1 mt-4" style="color:#f59e0b; font-size:14px; font-weight:600;">
+                <span>Imprimir</span><i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Estatísticas -->
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8 animate-in delay-5" id="stats"></div>
+
+      <!-- Distribuição diária -->
+      <div class="card p-6 animate-in delay-6">
+        <h2 class="font-semibold text-lg mb-5" style="color:#0f172a;">Distribuição Diária</h2>
+        <div id="chart-container" class="flex items-end gap-3 justify-between" style="height:200px;"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // Data atual
+    document.getElementById('current-date').textContent =
+      new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    // Cards de estatística (edite os valores aqui)
+    const stats = [
+      { label: 'Pacientes do Dia', valor: 12,  icon: 'users',        cor: '#0d9488', bg: '#f0fdfa',   nota: '↑ 8%' },
+      { label: 'Exames do Dia',    valor: 28,  icon: 'microscope',   cor: '#0c3a52', bg: '#0c3a5226', nota: '↑ 12%' },
+      { label: 'Laudos Liberação', valor: 5,   icon: 'alert-circle', cor: '#f59e0b', bg: '#fffbeb',   nota: '⚠ Urgente', notaCor: '#f59e0b' },
+      { label: 'Pacientes Mês',    valor: 187, icon: 'calendar',     cor: '#0c3a52', bg: '#0c3a5226', nota: 'Total' },
+      { label: 'Exames Mês',       valor: 612, icon: 'trending-up',  cor: '#ec4899', bg: '#ffe4f0',   nota: 'Total' }
+    ];
+
+    document.getElementById('stats').innerHTML = stats.map(s => `
+      <div class="card p-4" style="border-top:4px solid ${s.cor};">
+        <div class="flex items-start justify-between mb-2">
+          <div>
+            <p style="color:#64748b; font-size:12px;">${s.label}</p>
+            <p class="text-xl font-bold mt-1" style="color:#0f172a;">${s.valor}</p>
+          </div>
+          <div class="flex items-center justify-center w-8 h-8 rounded-lg flex-shrink-0" style="background:${s.bg};">
+            <i data-lucide="${s.icon}" style="width:16px;height:16px;color:${s.cor};"></i>
+          </div>
+        </div>
+        <p style="color:${s.notaCor || '#64748b'}; font-size:11px;">${s.nota}</p>
+      </div>
+    `).join('');
+
+    // Gráfico de distribuição diária (edite os valores aqui)
+    const dados = [
+      { dia: 'Seg', exames: 92 },
+      { dia: 'Ter', exames: 108 },
+      { dia: 'Qua', exames: 115 },
+      { dia: 'Qui', exames: 98 },
+      { dia: 'Sex', exames: 130 },
+      { dia: 'Sáb', exames: 69 }
+    ];
+    const max = Math.max(...dados.map(d => d.exames));
+    const chart = document.getElementById('chart-container');
+
+    chart.innerHTML = dados.map(d => `
+      <div class="flex flex-col items-center gap-2 flex-1 h-full">
+        <div class="flex items-end w-full" style="height:140px;">
+          <div class="bar" data-h="${(d.exames / max) * 100}"></div>
+        </div>
+        <p style="font-weight:600; color:#0f172a; font-size:13px;">${d.dia}</p>
+        <p style="color:#64748b; font-size:12px;">${d.exames}</p>
+      </div>
+    `).join('');
+
+    // Anima as barras
+    requestAnimationFrame(() => setTimeout(() => {
+      chart.querySelectorAll('.bar').forEach(b => b.style.height = b.dataset.h + '%');
+    }, 100));
+
+    // Ícones Lucide
+    lucide.createIcons();
+  </script>
+</body>
+</html>
